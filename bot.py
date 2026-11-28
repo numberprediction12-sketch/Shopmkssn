@@ -2,7 +2,7 @@ import qrcode
 import os
 import asyncio
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
-from telegram.ext import Application, CommandHandler, CallbackQueryHandler, ContextTypes
+from telegram.ext import Application, CommandHandler, CallbackQueryHandler, ContextTypes, MessageHandler, filters CommandHandler, CallbackQueryHandler, ContextTypes
 
 # --- CONFIGURATION ---
 BOT_TOKEN = "9139337876:AAEug0MT-Obd1H4fb4VgGflomYWRmq2TKBE"  # Yaha apna Bot Token daalein
