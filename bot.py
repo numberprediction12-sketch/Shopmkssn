@@ -1,14 +1,13 @@
 import qrcode
 import os
-import asyncio
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
-from telegram.ext import Application, CommandHandler, CallbackQueryHandler, ContextTypes, MessageHandler, filters CommandHandler, CallbackQueryHandler, ContextTypes
+from telegram.ext import Application, CommandHandler, CallbackQueryHandler, ContextTypes, MessageHandler, filters
 
 # --- CONFIGURATION ---
-BOT_TOKEN = "9139337876:AAEug0MT-Obd1H4fb4VgGflomYWRmq2TKBE"  # Yaha apna Bot Token daalein
-UPI_ID = "mkssnmoddalai@fam"       # Aapki UPI ID
-NAME = "MKSSN"                     # Aapka Naam
-ADMIN_ID = 8835911870               # Yaha apni Telegram ID daalein (Admin ka photo aayega)
+BOT_TOKEN = "9139337876:AAEug0MT-Obd1H4fb4VgGflomYWRmq2TKBE" 
+UPI_ID = "mkssnmoddalai@fam"       
+NAME = "MKSSN"                     
+ADMIN_ID = 8835911870               
 SUPPORT_LINK = "https://t.me/click2click1" 
 
 # --- AUTO QR CODE GENERATOR ---
@@ -31,7 +30,6 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         f"➤ 𝙅𝙤𝙞𝙣 𝙏𝙚𝙡𝙚𝙜𝙧𝙖𝙢 𝙇𝙞𝙣𝙠 𝙈𝙮 𝘽𝙞𝙤\n\n"
         f"▀▄▀▄ FF MKSSN F92 ▄▀▄▀"
     )
-    # SHOP NOW bada, baaki chhote (side by side)
     keyboard = [
         [InlineKeyboardButton("🛒 SHOP NOW 🛒", callback_data='shop_now')],
         [
