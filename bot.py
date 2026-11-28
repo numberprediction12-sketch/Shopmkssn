@@ -1,13 +1,15 @@
 import qrcode
 import os
+import asyncio
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import Application, CommandHandler, CallbackQueryHandler, ContextTypes
 
-# --- CONFIGURATION (Yaha apni details daalein) ---
-BOT_TOKEN = "9139337876:AAEY-BTFGxtzw8GcNS12hNL7If8ImgqxyU8"  # Yaha BotFather se mila token daalein
+# --- CONFIGURATION ---
+BOT_TOKEN = "9139337876:AAEug0MT-Obd1H4fb4VgGflomYWRmq2TKBE"  # Yaha apna Bot Token daalein
 UPI_ID = "mkssnmoddalai@fam"       # Aapki UPI ID
 NAME = "MKSSN"                     # Aapka Naam
-SUPPORT_LINK = "https://t.me/bigxmodz" # Apna Telegram Support Link daalein
+ADMIN_ID = 8835911870               # Yaha apni Telegram ID daalein (Admin ka photo aayega)
+SUPPORT_LINK = "https://t.me/click2click1" 
 
 # --- AUTO QR CODE GENERATOR ---
 def generate_qr(amount, user_id, panel_name):
@@ -29,11 +31,13 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         f"➤ 𝙅𝙤𝙞𝙣 𝙏𝙚𝙡𝙚𝙜𝙧𝙖𝙢 𝙇𝙞𝙣𝙠 𝙈𝙮 𝘽𝙞𝙤\n\n"
         f"▀▄▀▄ FF MKSSN F92 ▄▀▄▀"
     )
+    # SHOP NOW bada, baaki chhote (side by side)
     keyboard = [
-        [InlineKeyboardButton("🛒 SHOP NOW", callback_data='shop_now')],
-        [InlineKeyboardButton("👤 MY PROFILE", callback_data='profile')],
-        [InlineKeyboardButton("📸 SELL PROOFS", url=SUPPORT_LINK)],
-        [InlineKeyboardButton("💳 ADD BALANCE", callback_data='add_balance')]
+        [InlineKeyboardButton("🛒 SHOP NOW 🛒", callback_data='shop_now')],
+        [
+            InlineKeyboardButton("👤 PROFILE", callback_data='profile'),
+            InlineKeyboardButton("✅ CHECK VERIFY", callback_data='check_verify')
+        ]
     ]
     reply_markup = InlineKeyboardMarkup(keyboard)
     await update.message.reply_text(text, reply_markup=reply_markup, parse_mode='HTML')
@@ -109,7 +113,6 @@ async def panel_details(update: Update, context: ContextTypes.DEFAULT_TYPE):
             [InlineKeyboardButton("🛒 Buy 3 DAYS - ₹120", callback_data='pay_120_XREG')],
             [InlineKeyboardButton("🛒 Buy 7 DAYS - ₹300", callback_data='pay_300_XREG')],
             [InlineKeyboardButton("🛒 Buy 30 DAYS - ₹630", callback_data='pay_630_XREG')],
-            [InlineKeyboardButton("🔗 Share Product", switch_inline_query="X REG Non Root Panel")],
             [InlineKeyboardButton("🔙 BACK", callback_data='non_root')]
         ]
         
@@ -125,7 +128,6 @@ async def panel_details(update: Update, context: ContextTypes.DEFAULT_TYPE):
             [InlineKeyboardButton("🛒 Buy 1 DAYS - ₹60", callback_data='pay_60_BR')],
             [InlineKeyboardButton("🛒 Buy 10 DAYS - ₹350", callback_data='pay_350_BR')],
             [InlineKeyboardButton("🛒 Buy 30 DAYS - ₹720", callback_data='pay_720_BR')],
-            [InlineKeyboardButton("🔗 Share Product", switch_inline_query="Br mod Panel")],
             [InlineKeyboardButton("🔙 BACK", callback_data='non_root')]
         ]
         
@@ -153,7 +155,6 @@ async def panel_details(update: Update, context: ContextTypes.DEFAULT_TYPE):
             [InlineKeyboardButton("🛒 Buy 3 DAYS - ₹110", callback_data='pay_110_REZ')],
             [InlineKeyboardButton("🛒 Buy 7 DAYS - ₹300", callback_data='pay_300_REZ')],
             [InlineKeyboardButton("🛒 Buy 10 DAYS - ₹350", callback_data='pay_350_REZ')],
-            [InlineKeyboardButton("🔗 Share Product", switch_inline_query="Rezzx Panel")],
             [InlineKeyboardButton("🔙 BACK", callback_data='non_root')]
         ]
         
@@ -173,7 +174,6 @@ async def panel_details(update: Update, context: ContextTypes.DEFAULT_TYPE):
             [InlineKeyboardButton("🛒 Buy 7 DAYS - ₹311", callback_data='pay_311_DRIP')],
             [InlineKeyboardButton("🛒 Buy 15 DAYS - ₹444", callback_data='pay_444_DRIP')],
             [InlineKeyboardButton("🛒 Buy 30 DAYS - ₹567", callback_data='pay_567_DRIP')],
-            [InlineKeyboardButton("🔗 Share Product", switch_inline_query="Drip Client")],
             [InlineKeyboardButton("🔙 BACK", callback_data='non_root')]
         ]
         
@@ -189,7 +189,6 @@ async def process_payment(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()
     
-    # Format: pay_AMOUNT_PANELNAME
     data = query.data.split('_')
     amount = data[1]
     panel_name = data[2]
@@ -202,21 +201,55 @@ async def process_payment(update: Update, context: ContextTypes.DEFAULT_TYPE):
         f"⚠️ *Payment karne ke baad niche diye gaye button se screenshot bhejein.*"
     )
     
-    # QR Code Generate (Automatic as per amount)
     qr_file = generate_qr(amount, query.from_user.id, panel_name)
     
-    # User ko QR photo bhejna
+    # Purana message delete karke naya QR photo bhejna
+    await query.message.delete()
     await query.message.reply_photo(
         photo=open(qr_file, 'rb'),
         caption=text,
-        parse_mode='Markdown'
+        parse_mode='Markdown',
+        reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("🔙 BACK TO PANEL", callback_data=f'panel_{panel_name.lower()}')]])
     )
     
-    os.remove(qr_file) # Delete temporary QR file from server
+    os.remove(qr_file)
+
+# --- CHECK VERIFY (Photo to Admin) ---
+async def check_verify(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    query = update.callback_query
+    await query.answer("Loading... Admin ko screenshot bhejein.", show_alert=True)
     
-    keyboard = [[InlineKeyboardButton("📤 SEND PAYMENT PROOF", url=SUPPORT_LINK)]]
+    text = (
+        "📤 **CHECK VERIFY**\n\n"
+        "Apna payment screenshot yahan bhejein. Yeh direct Admin ko chala jayega.\n"
+        "Admin verify karke aapko panel de dega."
+    )
+    keyboard = [[InlineKeyboardButton("🔙 BACK", callback_data='back_start')]]
     reply_markup = InlineKeyboardMarkup(keyboard)
-    await query.message.reply_text("Payment done? Send proof to get your panel!", reply_markup=reply_markup)
+    
+    await query.edit_message_text(text, reply_markup=reply_markup, parse_mode='Markdown')
+    
+    # User ko state set karna ki woh photo bhejega
+    context.user_data['awaiting_proof'] = True
+
+# --- HANDLE PHOTO (Screenshot) ---
+async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if context.user_data.get('awaiting_proof'):
+        user = update.effective_user
+        photo = update.message.photo[-1]
+        
+        # Admin ko photo forward karna
+        try:
+            await context.bot.send_photo(
+                chat_id=ADMIN_ID,
+                photo=photo.file_id,
+                caption=f"📸 **New Payment Proof**\n\n👤 User: {user.first_name}\n🆔 ID: `{user.id}`\n🔗 Username: @{user.username if user.username else 'None'}"
+            )
+            await update.message.reply_text("✅ Aapka screenshot Admin ko bhej diya gaya hai. Jaldi hi verify hoga!")
+        except Exception as e:
+            await update.message.reply_text("❌ Admin ko bhejne mein error aaya. Kripya support par contact karein.")
+        
+        context.user_data['awaiting_proof'] = False
 
 # --- MY PROFILE ---
 async def profile(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -235,22 +268,7 @@ async def profile(update: Update, context: ContextTypes.DEFAULT_TYPE):
     reply_markup = InlineKeyboardMarkup(keyboard)
     await query.edit_message_text(text, reply_markup=reply_markup, parse_mode='Markdown')
 
-# --- ADD BALANCE ---
-async def add_balance(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    query = update.callback_query
-    await query.answer()
-    
-    text = (
-        f"💳 **ADD BALANCE**\n\n"
-        f"Minimum Deposit: ₹50\n"
-        f"UPI ID: `{UPI_ID}`\n\n"
-        f"Payment ke baad niche bheje gaye button se screenshot bhejein."
-    )
-    keyboard = [[InlineKeyboardButton("📤 SEND PROOF", url=SUPPORT_LINK)]]
-    reply_markup = InlineKeyboardMarkup(keyboard)
-    await query.edit_message_text(text, reply_markup=reply_markup, parse_mode='Markdown')
-
-# --- ALL BUTTONS HANDLER ---
+# --- BUTTON HANDLER ---
 async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     data = query.data
@@ -263,15 +281,16 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await root_panels(update, context)
     elif data == 'profile':
         await profile(update, context)
-    elif data == 'add_balance':
-        await add_balance(update, context)
+    elif data == 'check_verify':
+        await check_verify(update, context)
     elif data == 'back_start':
         text = "✦ 𝟏𝟎𝟎% 𝙁𝙧𝙚𝙚 𝙋𝙖𝙣𝙚𝙡 ✦\n\n➤ Main Menu"
         keyboard = [
-            [InlineKeyboardButton("🛒 SHOP NOW", callback_data='shop_now')],
-            [InlineKeyboardButton("👤 MY PROFILE", callback_data='profile')],
-            [InlineKeyboardButton("📸 SELL PROOFS", url=SUPPORT_LINK)],
-            [InlineKeyboardButton("💳 ADD BALANCE", callback_data='add_balance')]
+            [InlineKeyboardButton("🛒 SHOP NOW 🛒", callback_data='shop_now')],
+            [
+                InlineKeyboardButton("👤 PROFILE", callback_data='profile'),
+                InlineKeyboardButton("✅ CHECK VERIFY", callback_data='check_verify')
+            ]
         ]
         reply_markup = InlineKeyboardMarkup(keyboard)
         await query.edit_message_text(text, reply_markup=reply_markup, parse_mode='HTML')
@@ -280,14 +299,15 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     elif data.startswith('pay_'):
         await process_payment(update, context)
 
-# --- MAIN FUNCTION (Bot Start) ---
+# --- MAIN FUNCTION ---
 def main():
     app = Application.builder().token(BOT_TOKEN).build()
     
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CallbackQueryHandler(button_handler))
+    app.add_handler(MessageHandler(filters.PHOTO, handle_photo)) # Photo handle karne ke liye
     
-    print("Bot is running successfully...")
+    print("Bot is running...")
     app.run_polling()
 
 if __name__ == '__main__':
